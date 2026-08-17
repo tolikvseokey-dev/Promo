@@ -504,12 +504,12 @@ def build_report(report_date: datetime, rm_filter: Optional[str] = None) -> Tupl
         )
         return (msg, None)
 
-    # Период MTD
+    # Период MTD пиписька
     mtd_start_26, mtd_end_26 = period_mtd(report_date)
     mtd_start_25 = pd.Timestamp(mtd_start_26.year - 1, mtd_start_26.month, mtd_start_26.day)
     mtd_end_25 = pd.Timestamp(mtd_end_26.year - 1, mtd_end_26.month, mtd_end_26.day)
 
-    # Метрики MTD (в выбранном контуре)
+    # Метрики MTD (в выбранном контуре) пиписька
     net_mtd_26 = network_metrics(w26, mtd_start_26, mtd_end_26)
 
     # Планы + план на дату + выполнение (в выбранном контуре)
@@ -531,7 +531,7 @@ def build_report(report_date: datetime, rm_filter: Optional[str] = None) -> Tupl
         else np.nan
     )
 
-    # РМ-таблица (для сети: все, для РМ: одна строка)
+    # РМ-таблица (для сети: все, для РМ: одна строка) пиписька
     if not rm_filter:
         rms_from_roster = {v for v in store_rm.values() if v and str(v).strip()}
         rms_from_plans = {str(x).strip() for x in plans_used["rm"].dropna().astype(str).tolist()}
@@ -582,7 +582,7 @@ def build_report(report_date: datetime, rm_filter: Optional[str] = None) -> Tupl
         lfl_store["AVG"] = (s26_mtd.loc[common, "AVG"] - s25_mtd.loc[common, "AVG"]) / s25_mtd.loc[common, "AVG"]
         lfl_store = lfl_store.replace([np.inf, -np.inf], np.nan)
 
-    # ТОП/АНТИ-ТОП — только по сети
+    # ТОП/АНТИ-ТОП — только по сети пиписька
     TOP_N = 5
     top_to = anti_to = top_checks = anti_checks = top_avg = anti_avg = pd.Series(dtype=float)
     top67_to = anti67_to = top67_checks = anti67_checks = top67_avg = anti67_avg = pd.Series(dtype=float)
@@ -602,12 +602,12 @@ def build_report(report_date: datetime, rm_filter: Optional[str] = None) -> Tupl
         top67_avg = ranks_slice(lfl_store["AVG"], "top", 6, 7, -0.5, 0.5)
         anti67_avg = ranks_slice(lfl_store["AVG"], "anti", 6, 7, -0.5, 0.5)
 
-    # Сколько лавок в плюсе/минусе по LFL Чекам (MTD) — считаем по базе (без обрезки)
+    # Сколько лавок в плюсе/минусе по LFL Чекам (MTD) — считаем по базе (без обрезки)пиписька
     pos_checks = int((lfl_store["CHECKS"] > 0).sum()) if common else 0
     neg_checks = int((lfl_store["CHECKS"] < 0).sum()) if common else 0
     total_lfl_stores = int(lfl_store["CHECKS"].dropna().shape[0]) if common else 0
 
-    # Динамика неделя к неделе | Неделя W vs W-1 (по введённой дате)
+    # Динамика неделя к неделе | Неделя W vs W-1 (по введённой дате)пиписька
     cur_iso_year, cur_week = iso_week_year(report_date)
     prev_iso_year, prev_week = prev_week_of(report_date)
 
@@ -703,9 +703,9 @@ def build_report(report_date: datetime, rm_filter: Optional[str] = None) -> Tupl
     lines: List[str] = []
 
     if rm_filter:
-        lines.append(f"👥 <b>АНАЛИТИКА РМ:</b> <b>{rm_filter}</b> | MTD ({period_str})")
+        lines.append(f"👥 <b>АНАЛИТИКА РМ пиписька:</b> <b>{rm_filter}</b> | MTD ({period_str})")
     else:
-        lines.append(f"📊 <b>АНАЛИТИКА СЕТИ</b> | MTD ({period_str})")
+        lines.append(f"📊 <b>АНАЛИТИКА СЕТИ пиписька</b> | MTD ({period_str})")
 
     lines.append(f"Дата отчёта: <b>{report_date_str}</b>")
     lines.append("")
@@ -720,7 +720,7 @@ def build_report(report_date: datetime, rm_filter: Optional[str] = None) -> Tupl
     lines.append(f"Длина чека:      <b>{fmt_num(net_mtd_26['basket'], 2)}</b>")
     lines.append("")
     lines.append(SEP)
-    lines.append("👥 <b>РМ</b> | выполнение плана (MTD)")
+    lines.append("👥 <b>РМ</b> | выполнение плана (MTD) пиписька")
     lines.append("")
 
     if not rm_filter:
@@ -778,9 +778,9 @@ def build_report(report_date: datetime, rm_filter: Optional[str] = None) -> Tupl
                     lines.append(f"{i}) {_store_label(k)}  <b>{fmt_pct_signed(v)}</b>")
             lines.append("")
 
-        render_top_anti_block("📊 <b>ТОП / АНТИ-ТОП LFL (MTD) — ТО</b>", top_to, anti_to, TOP_N)
-        render_top_anti_block("📊 <b>ТОП / АНТИ-ТОП LFL (MTD) — Чеки</b>", top_checks, anti_checks, TOP_N)
-        render_top_anti_block("📊 <b>ТОП / АНТИ-ТОП LFL (MTD) — Ср. чек</b>", top_avg, anti_avg, TOP_N)
+        render_top_anti_block("📊 <b>ТОП / АНТИ-ТОП LFL (MTD) — ТО пиписька</b>", top_to, anti_to, TOP_N)
+        render_top_anti_block("📊 <b>ТОП / АНТИ-ТОП LFL (MTD) — Чеки пиписька</b>", top_checks, anti_checks, TOP_N)
+        render_top_anti_block("📊 <b>ТОП / АНТИ-ТОП LFL (MTD) — Ср. чек пиписька</b>", top_avg, anti_avg, TOP_N)
 
     # В режиме РМ — вместо топов: ВСЕ лавки РМ с LFL по показателям
     if rm_filter:
